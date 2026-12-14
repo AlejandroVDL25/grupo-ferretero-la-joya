@@ -157,8 +157,6 @@ body.lock{overflow:hidden}
 #inicio.static{height:auto}
 .stage{position:sticky;top:0;height:100vh;height:100svh;min-height:560px;overflow:hidden;isolation:isolate;background:radial-gradient(90% 80% at 72% 58%,#231e19 0%,#121212 55%,#0d0d0d 100%)}
 #inicio.static .stage{position:relative;height:auto;overflow:visible}
-.poster{position:absolute;left:0;right:0;top:0;height:100vh;height:100svh;z-index:0;background:url(img/c/obra.webp) 62% center/cover;opacity:.55;transition:opacity 1.2s}
-.stage.ready .poster{opacity:0}
 #gl{position:absolute;left:0;top:0;z-index:0;width:100%;height:100vh;height:100svh;display:block;opacity:0;transition:opacity 1.4s var(--ease)}
 #gl.on{opacity:1}
 .no-gl #gl{display:none}
@@ -170,6 +168,11 @@ body.lock{overflow:hidden}
 .eyebrow span:first-child{color:var(--orange)}
 .hero-t{font:600 clamp(56px,8.6vw,150px)/.88 var(--ff-d);text-transform:uppercase;letter-spacing:-.01em;color:var(--pure);text-shadow:0 10px 60px rgba(0,0,0,.35)}
 .hero-t em{font-style:normal;color:var(--orange)}
+/* el titular entra solo con CSS: se ve aunque el JavaScript tarde o falle */
+.hero-t .ln{display:block;overflow:hidden;padding-bottom:.05em;margin-bottom:-.05em}
+.hero-t .ln>span{display:block}
+@media (prefers-reduced-motion:no-preference){.hero-t .ln>span{animation:lnUp 1s var(--ease) both;animation-delay:calc(.2s + var(--i,0)*.09s)}}
+@keyframes lnUp{from{transform:translateY(108%)}}
 .hero-s{font-size:clamp(16px,1.3vw,20px);line-height:1.55;color:#DEDBD5;max-width:27em;margin:clamp(18px,3vh,30px) 0 clamp(22px,3.6vh,36px)}
 .ctas{display:flex;flex-wrap:wrap;gap:12px}
 .chaps{list-style:none;margin:0;padding:0}
@@ -555,13 +558,12 @@ footer.foot{background:var(--carbon);color:var(--pure);padding-top:clamp(72px,9v
 
 <section id="inicio" class="static" aria-label="Inicio" data-tone="over">
  <div id="hStage" class="stage">
-  <div class="poster" aria-hidden="true"></div>
   <canvas id="gl" aria-hidden="true"></canvas>
   <div class="vig" aria-hidden="true"></div>
   <div class="hud">
    <div class="intro" id="hIntro">
     <p class="eyebrow"><span>Grupo Ferretero La Joya</span><span>Calimaya, Estado de México</span></p>
-    <h1 class="hero-t lines" id="hTitle"><span class="ln" style="--i:0"><span>El futuro</span></span><span class="ln" style="--i:1"><span>de tu obra</span></span><span class="ln" style="--i:2"><span>comienza <em>aquí.</em></span></span></h1>
+    <h1 class="hero-t" id="hTitle"><span class="ln" style="--i:0"><span>El futuro</span></span><span class="ln" style="--i:1"><span>de tu obra</span></span><span class="ln" style="--i:2"><span>comienza <em>aquí.</em></span></span></h1>
     <p class="hero-s">Materiales de construcción. Calidad. Abastecimiento. Soluciones para cada proyecto.</p>
     <div class="ctas">
      <a class="btn o" href="#catalogo">Explorar catálogo <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 8h13M9 3l5 5-5 5"/></svg></a>
@@ -817,8 +819,13 @@ const catOf=id=>CATS.find(c=>c.id===id)||CATS[0];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>'$'+Number(n).toLocaleString('es-MX',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
-const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast('No se pudo guardar: el almacenamiento del navegador está lleno.');return false}};
+const toastEl=$('#toast');let tt;
+function toast(m){toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('on'),2400)}
+/* Almacenamiento del navegador. Algunos navegadores dentro de apps (LinkedIn, Instagram, Facebook) lo bloquean:
+   entonces el sitio funciona igual y la cotización solo dura mientras la página está abierta. */
+let canStore=true;try{const k='lj_t';localStorage.setItem(k,'1');localStorage.removeItem(k)}catch(e){canStore=false}
+const load=(k,d)=>{if(!canStore)return d;try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const store=(k,v)=>{if(!canStore)return false;try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){toast('No se pudo guardar: el almacenamiento del navegador está lleno.');return false}};
 const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 $('#yr').textContent=new Date().getFullYear();
 
@@ -828,8 +835,6 @@ if(!products||load('lj_catalog_v',1)<2){products=(products||[]).filter(p=>!/^p\d
 products=products.filter(p=>isLive(p.cat));
 let cart=load('lj_cart',{});
 let filter='all',query='',sort='rel';
-const toastEl=$('#toast');let tt;
-function toast(m){toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('on'),2400)}
 
 /* Enlaces de WhatsApp con mensaje */
 $$('[data-wa]').forEach(a=>{a.href=waUrl(a.dataset.wa||'Hola, Grupo Ferretero La Joya. Quiero cotizar material para mi obra.')});
@@ -941,7 +946,6 @@ if('IntersectionObserver' in window&&!rm){
  const mo=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.querySelectorAll(':scope > .mask').forEach(m=>m.classList.add('in'));mo.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px',threshold:0});
  new Set($$('.mask').map(m=>m.parentElement)).forEach(p=>mo.observe(p));
 }else $$('.rv,.mask,.stp,.lines').forEach(el=>el.classList.add('in'));
-requestAnimationFrame(()=>setTimeout(()=>$('#hTitle').classList.add('in'),rm?0:500));
 
 /* Panel de administración (demostración). La contraseña no está escrita en el código: solo su huella SHA-256.
    No es seguridad real: los datos viven en el navegador de cada visitante. */

@@ -27,7 +27,7 @@ Para probarlo en tu computadora: `python -m http.server 8765` en esta carpeta y 
 - **Capítulos** (`chapters()`): una línea de tiempo de GSAP sincronizada con el mismo avance. El scroll es libre en ambas direcciones y la barra inferior lleva a cada capítulo.
 - **Exhibidor 3D** (`showcase()`): toma los productos marcados como «Destacado» en el panel, con su foto, precio y unidad reales del catálogo. Se gira arrastrando y se elige con clic, toque, flechas o la lista.
 - **Rendimiento**: resolución limitada (DPR máx. 1.75), la escena se pausa cuando no está en pantalla o la pestaña está oculta, baja resolución y congela sombras si los cuadros tardan, y libera la memoria de la GPU al salir.
-- **Respaldos**: sin WebGL se muestra una foto; con render por software (equipos sin tarjeta gráfica) o con «reducir movimiento» activado se dibuja un solo cuadro de la obra terminada y los capítulos se leen como lista. Sin JavaScript se ve todo el contenido.
+- **Respaldos**: sin WebGL el inicio queda con fondo oscuro y los textos; con render por software (equipos sin tarjeta gráfica) o con «reducir movimiento» activado se dibuja un solo cuadro de la obra terminada y los capítulos se leen como lista. Sin JavaScript se ve todo el contenido.
 
 ## Sistema visual
 
